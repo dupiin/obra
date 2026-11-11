@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¡¡PUERTAS ARCOÍRIS!!</title>
+<style>
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; overflow-x: hidden; }
+
+  body {
+    font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Comic Neue", cursive;
+    color: #000;
+    background: linear-gradient(120deg, #ff0000, #ff8000, #ffff00, #00ff00, #00ffff, #0000ff, #8000ff, #ff00ff, #ff0000);
+    background-size: 600% 600%;
+    animation: fondo 12s linear infinite;
+    cursor: crosshair;
+    padding: 0 16px 40px;
+  }
+
+  @keyframes fondo {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+  }
+
+  /* ---------- MARQUESINAS ---------- */
+  .marquesina {
+    margin: 0 -16px;
+    background: #000;
+    color: #00ff00;
+    font-family: "Courier New", monospace;
+    font-weight: bold;
+    font-size: 20px;
+    padding: 6px 0;
+    border-top: 4px dashed #ff00ff;
+    border-bottom: 4px dashed #ffff00;
+  }
+  .marquesina.abajo { color: #ffff00; background: #0000aa; }
+
+  /* ---------- CAJA PRINCIPAL ---------- */
+  .contenedor {
+    max-width: 760px;
+    margin: 24px auto 0;
+    background: #ffffcc;
+    border: 10px ridge #ff00ff;
+    outline: 6px dotted #00ffff;
+    outline-offset: 4px;
+    padding: 20px;
+    box-shadow: 15px 15px 0 #000;
+    position: relative;
+  }
+
+  /* ---------- TÍTULO WORDART ---------- */
+  h1 {
+    text-align: center;
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: clamp(30px, 8vw, 58px);
+    line-height: 1.05;
+    margin: 10px 0 4px;
+    letter-spacing: 2px;
+    text-shadow: 3px 3px 0 #000, 6px 6px 0 #ff00ff;
+    animation: tambaleo 2s ease-in-out infinite;
+  }
+  h1 .palabra { display: inline-block; white-space: nowrap; }
+  h1 .palabra span { display: inline-block; animation: arcoiris 1.5s linear infinite; }
+
+  @keyframes arcoiris {
+    0%   { color: #ff0000; }
+    16%  { color: #ff8000; }
+    33%  { color: #ffff00; }
+    50%  { color: #00ff00; }
+    66%  { color: #00ffff; }
+    83%  { color: #8000ff; }
+    100% { color: #ff0000; }
+  }
+  @keyframes tambaleo {
+    0%, 100% { transform: rotate(-2deg) scale(1); }
+    50%      { transform: rotate(2deg) scale(1.04); }
+  }
+
+  .subtitulo {
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    color: #0000ff;
+    text-decoration: underline wavy #ff0000;
+    margin-bottom: 16px;
+  }
+
+  /* ---------- PEGATINA NUEVO ---------- */
+  .nuevo {
+    position: absolute;
+    top: -30px;
+    right: -26px;
+    width: 96px;
+    height: 96px;
+    background: #ff0000;
+    color: #ffff00;
+    font-family: Impact, sans-serif;
+    font-size: 19px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    line-height: 1;
+    clip-path: polygon(50% 0%, 61% 25%, 90% 10%, 78% 39%, 100% 50%, 78% 61%, 90% 90%, 61% 75%, 50% 100%, 39% 75%, 10% 90%, 22% 61%, 0% 50%, 22% 39%, 10% 10%, 39% 25%);
+    animation: gira 4s linear infinite;
+    z-index: 2;
+  }
+  @keyframes gira { to { transform: rotate(360deg); } }
+
+  /* ---------- TEXTOS ---------- */
+  .parpadeo { animation: parpadeo 1s steps(1) infinite; }
+  @keyframes parpadeo { 50% { visibility: hidden; } }
+
+  .saludo {
+    font-size: 26px;
+    font-weight: bold;
+    color: #ff0080;
+    text-shadow: 2px 2px 0 #00ffff;
+  }
+
+  .pregunta {
+    background: #00ffff;
+    border: 5px double #ff0000;
+    padding: 14px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #8000ff;
+    margin: 16px 0;
+    transform: rotate(-1deg);
+  }
+
+  .parrafo {
+    font-size: 18px;
+    line-height: 1.5;
+    background: #fff;
+    border: 3px dashed #00aa00;
+    padding: 12px;
+  }
+  .parrafo b { color: #ff0000; background: #ffff00; }
+
+  h2 {
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: clamp(24px, 6vw, 36px);
+    line-height: 1.35;
+    text-align: center;
+    margin: 28px 0 12px;
+    color: #ffff00;
+    -webkit-text-stroke: 1.5px #000;
+    text-shadow: 4px 4px 0 #ff0000, 8px 8px 0 #0000ff;
+  }
+
+  hr.arcoiris {
+    border: 0;
+    height: 12px;
+    margin: 24px 0;
+    background: repeating-linear-gradient(90deg, #f00 0 30px, #f80 30px 60px, #ff0 60px 90px, #0f0 90px 120px, #0ff 120px 150px, #00f 150px 180px, #f0f 180px 210px);
+    animation: desliza 1s linear infinite;
+  }
+  @keyframes desliza { to { background-position: 210px 0; } }
+
+  /* ---------- TABLA DE MATERIALES ---------- */
+  table.materiales {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 4px;
+    border: 6px outset #c0c0c0;
+    background: #808080;
+    font-size: 20px;
+    font-weight: bold;
+  }
+  table.materiales td {
+    padding: 10px;
+    border: 3px inset #fff;
+  }
+  table.materiales td.icono { width: 54px; text-align: center; font-size: 28px; }
+  table.materiales td.icono span { display: inline-block; animation: gira 3s linear infinite; }
+  table.materiales tr:nth-child(1) td { background: #ff4d4d; }
+  table.materiales tr:nth-child(2) td { background: #ffa64d; }
+  table.materiales tr:nth-child(3) td { background: #ffff4d; }
+  table.materiales tr:nth-child(4) td { background: #4dff4d; }
+  table.materiales tr:nth-child(5) td { background: #4dffff; }
+  table.materiales tr:nth-child(6) td { background: #8080ff; color: #fff; }
+  table.materiales tr:nth-child(7) td { background: #ff4dff; }
+
+  /* ---------- POR QUÉ ELEGIRNOS ---------- */
+  ul.razones { list-style: none; padding: 0; margin: 0; }
+  ul.razones li {
+    font-size: 19px;
+    font-weight: bold;
+    margin: 10px 0;
+    padding: 10px 12px 10px 48px;
+    position: relative;
+    border: 4px groove #ffd700;
+    background: #fff;
+    animation: bota 1.6s ease-in-out infinite;
+  }
+  ul.razones li::before {
+    content: "👉";
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 24px;
+  }
+  ul.razones li:nth-child(1) { color: #ff0000; animation-delay: 0s; }
+  ul.razones li:nth-child(2) { color: #ff6600; animation-delay: .2s; }
+  ul.razones li:nth-child(3) { color: #009900; animation-delay: .4s; }
+  ul.razones li:nth-child(4) { color: #0000ff; animation-delay: .6s; }
+  ul.razones li:nth-child(5) { color: #9900cc; animation-delay: .8s; }
+  @keyframes bota {
+    0%, 100% { transform: translateX(0); }
+    50%      { transform: translateX(8px); }
+  }
+
+  /* ---------- MEGA FRASE ---------- */
+  .megafrase {
+    text-align: center;
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: clamp(24px, 6.5vw, 42px);
+    line-height: 1.15;
+    padding: 18px 10px;
+    margin: 24px 0;
+    background: #000;
+    color: #fff;
+    border: 8px solid;
+    border-image: linear-gradient(45deg, #f00, #f80, #ff0, #0f0, #0ff, #00f, #f0f) 1;
+    animation: late 1.2s ease-in-out infinite;
+  }
+  .megafrase em { font-style: normal; color: #00ff00; }
+  .megafrase strong { color: #ff00ff; }
+  @keyframes late {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.04); }
+  }
+
+  .cierre {
+    font-size: 18px;
+    line-height: 1.5;
+    background: #ccffcc;
+    border: 4px dotted #ff00ff;
+    padding: 12px;
+  }
+
+  /* ---------- FIRMA ---------- */
+  .firma {
+    margin-top: 24px;
+    background: linear-gradient(180deg, #ff0000, #ff8000, #ffff00, #00ff00, #00ffff, #0000ff, #8000ff);
+    padding: 6px;
+  }
+  .firma-dentro {
+    background: #000080;
+    color: #fff;
+    padding: 16px;
+    text-align: center;
+    font-size: 18px;
+  }
+  .firma-dentro .empresa {
+    font-family: Impact, sans-serif;
+    font-size: clamp(22px, 5vw, 30px);
+    color: #ffff00;
+    letter-spacing: 1px;
+  }
+  .firma-dentro .persona { font-size: 24px; font-weight: bold; color: #00ffff; margin-top: 10px; }
+  .firma-dentro .cargo { color: #ff99ff; font-style: italic; }
+  .firma-dentro a { color: #00ff00; font-weight: bold; }
+  .firma-dentro a:visited { color: #ff00ff; }
+  .firma-dentro .datos { margin-top: 12px; line-height: 1.8; overflow-wrap: anywhere; }
+
+  /* ---------- PIE NOVENTERO ---------- */
+  .obras {
+    margin: 26px auto 0;
+    max-width: 420px;
+    text-align: center;
+    font-family: Impact, sans-serif;
+    font-size: 22px;
+    color: #000;
+    padding: 10px;
+    background: repeating-linear-gradient(45deg, #ffcc00 0 20px, #000 20px 40px);
+    border: 4px solid #000;
+  }
+  .obras span { background: #ffcc00; padding: 2px 8px; }
+
+  .contador {
+    margin: 18px auto 0;
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+  }
+  .contador .digitos {
+    display: inline-block;
+    font-family: "Courier New", monospace;
+    background: #000;
+    color: #ff0000;
+    padding: 4px 8px;
+    letter-spacing: 4px;
+    border: 3px inset #888;
+    font-size: 22px;
+  }
+
+  .botonera { text-align: center; margin-top: 18px; }
+  .botonera button {
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 10px 18px;
+    margin: 6px;
+    background: #c0c0c0;
+    border: 4px outset #fff;
+    cursor: pointer;
+  }
+  .botonera button:active { border-style: inset; }
+
+  .mejor-visto {
+    text-align: center;
+    font-size: 13px;
+    margin-top: 14px;
+    color: #000;
+    background: #fff;
+    display: table;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 4px 10px;
+    border: 2px solid #000;
+  }
+
+  /* ---------- ESTELA DEL CURSOR ---------- */
+  .chispa {
+    position: fixed;
+    pointer-events: none;
+    font-size: 20px;
+    animation: cae 1s ease-out forwards;
+    z-index: 999;
+  }
+  @keyframes cae {
+    to { transform: translateY(40px) rotate(180deg); opacity: 0; }
+  }
+
+  @media (max-width: 520px) {
+    .nuevo { width: 72px; height: 72px; font-size: 14px; top: -24px; right: -14px; }
+    .contenedor { padding: 14px; box-shadow: 8px 8px 0 #000; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<marquee class="marquesina" scrollamount="8">
+  🚪🌈 ¡¡¡BIENVENIDOS A LA WEB MÁS PUERTERA DE INTERNET!!! 🌈🚪 ★ ¡PUERTAS PARA COCINA, BAÑO Y ARMARIO! ★ 🚪🌈 ¡¡¡DE 20 A MILES!!! 🌈🚪 ★
+</marquee>
+
+<div class="contenedor">
+  <div class="nuevo">¡¡NUEVO!!</div>
+
+  <h1 id="titulo">GRUPO ACB COMPONENTS, S.L.</h1>
+  <div class="subtitulo">🚪 Fabricantes de puertas para mobiliario 🚪</div>
+
+  <p class="saludo parpadeo">✨ Estimado señor/a ✨</p>
+
+  <div class="pregunta">
+    🤔 ¿Está buscando un fabricante de puertas para mobiliario que le ofrezca calidad, capacidad de producción y flexibilidad? 🤔
+  </div>
+
+  <p class="parrafo">
+    <b>GRUPO ACB COMPONENTS, S.L.</b> es una empresa española 🇪🇸 especializada en la fabricación de puertas para muebles de
+    <b>cocina</b> 🍳, <b>baño</b> 🛁 y <b>armario</b> 👗.
+  </p>
+
+  <hr class="arcoiris">
+
+  <h2>🎨 Fabricamos puertas en diferentes materiales y acabados 🎨</h2>
+
+  <table class="materiales">
+    <tr><td class="icono"><span>🚪</span></td><td>Melamina.</td></tr>
+    <tr><td class="icono"><span>🚪</span></td><td>MDF.</td></tr>
+    <tr><td class="icono"><span>🚪</span></td><td>PET.</td></tr>
+    <tr><td class="icono"><span>🚪</span></td><td>Polilaminado.</td></tr>
+    <tr><td class="icono"><span>🚪</span></td><td>HPL.</td></tr>
+    <tr><td class="icono"><span>🚪</span></td><td>Superficies lacadas.</td></tr>
+    <tr><td class="icono"><span>🚪</span></td><td>Madera maciza.</td></tr>
+  </table>
+
+  <hr class="arcoiris">
+
+  <h2>⭐ ¿Por qué elegir GRUPO ACB? ⭐</h2>
+
+  <ul class="razones">
+    <li>Somos fabricantes directos, sin intermediarios.</li>
+    <li>Tenemos capacidad para atender grandes proyectos industriales y pedidos de gran volumen.</li>
+    <li>También fabricamos pedidos pequeños, incluso las puertas para una sola cocina.</li>
+    <li>Ofrecemos soluciones adaptadas a sus necesidades.</li>
+    <li>Trabajamos con clientes de todo el mundo. 🌍</li>
+  </ul>
+
+  <div class="megafrase">
+    Tanto si necesita <em>20 puertas</em><br>como si necesita <strong>MILES</strong>,<br>podemos ser su fabricante de confianza 🤝
+  </div>
+
+  <p class="cierre">
+    Nos gustaría tener la oportunidad de colaborar con su empresa y convertirnos en su proveedor de puertas. 💖<br><br>
+    Si está interesado, contacte con nosotros. Estaremos encantados de conocer sus necesidades y ofrecerle una propuesta comercial. 📋
+  </p>
+
+  <p class="saludo">Reciba un cordial saludo. 👋</p>
+
+  <div class="firma">
+    <div class="firma-dentro">
+      <div class="empresa">GRUPO ACB COMPONENTS, S.L.</div>
+      <div class="persona">Jesús Catena García</div>
+      <div class="cargo">~*~ Consejero Delegado ~*~</div>
+      <div class="datos">
+        📞 Teléfono / WhatsApp: <a href="tel:+34637409541">+34 637 409 541</a><br>
+        📧 Email: <a href="mailto:gestion@grupoacb.com">gestion@grupoacb.com</a><br>
+        🌐 Web: <a href="http://www.grupoacb.com">www.grupoacb.com</a><br>
+        📍 España 🇪🇸
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="obras"><span>🚧 PÁGINA EN CONSTRUCCIÓN 🚧</span></div>
+
+<div class="contador">
+  Eres el visitante número <span class="digitos" id="contador">000000</span> 🎉
+</div>
+
+<div class="botonera">
+  <button type="button" id="libro">📖 Firma mi libro de visitas</button>
+  <button type="button" id="favoritos">⭐ Añadir a favoritos</button>
+</div>
+
+<div class="mejor-visto">🖥️ Mejor visto con Internet Explorer 6 a 800×600 · ©1999 · Hecho con ❤️ y FrontPage</div>
+
+<marquee class="marquesina abajo" direction="right" scrollamount="6" style="margin-top:20px">
+  ★ GRACIAS POR SU VISITA ★ 🚪 VUELVA PRONTO 🚪 ★ MELAMINA · MDF · PET · POLILAMINADO · HPL · LACADO · MADERA MACIZA ★
+</marquee>
+
+<script>
+  // Título letra a letra en arcoíris
+  (function () {
+    var t = document.getElementById('titulo');
+    var palabras = t.textContent.trim().split(' ');
+    var n = 0;
+    t.textContent = '';
+    palabras.forEach(function (palabra, idx) {
+      var p = document.createElement('span');
+      p.className = 'palabra';
+      for (var i = 0; i < palabra.length; i++) {
+        var s = document.createElement('span');
+        s.textContent = palabra[i];
+        s.style.animationDelay = (-(n++) * 0.1) + 's';
+        p.appendChild(s);
+      }
+      t.appendChild(p);
+      if (idx < palabras.length - 1) t.appendChild(document.createTextNode(' '));
+    });
+  })();
+
+  // Contador de visitas "totalmente real"
+  (function () {
+    var n = 0;
+    try {
+      n = parseInt(localStorage.getItem('visitas-puertas') || '41', 10) + 1;
+      localStorage.setItem('visitas-puertas', String(n));
+    } catch (e) {
+      n = 42;
+    }
+    document.getElementById('contador').textContent = String(n).padStart(6, '0');
+  })();
+
+  // Botones noventeros
+  document.getElementById('libro').addEventListener('click', function () {
+    alert('¡¡Gracias por firmar nuestro libro de visitas!! 🚪🌈\n(Libro de visitas en construcción)');
+  });
+  document.getElementById('favoritos').addEventListener('click', function () {
+    alert('Pulse Ctrl + D para añadir esta maravilla a sus favoritos ⭐');
+  });
+
+  // Estela de chispas arcoíris detrás del cursor
+  (function () {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var emojis = ['🌈', '✨', '🚪', '⭐', '💖'];
+    var ultimo = 0;
+    function chispa(x, y) {
+      var ahora = Date.now();
+      if (ahora - ultimo < 50) return;
+      ultimo = ahora;
+      var c = document.createElement('span');
+      c.className = 'chispa';
+      c.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      c.style.left = (x - 10) + 'px';
+      c.style.top = (y - 10) + 'px';
+      document.body.appendChild(c);
+      setTimeout(function () { c.remove(); }, 1000);
+    }
+    document.addEventListener('mousemove', function (e) { chispa(e.clientX, e.clientY); });
+    document.addEventListener('touchmove', function (e) {
+      var t = e.touches[0];
+      if (t) chispa(t.clientX, t.clientY);
+    }, { passive: true });
+  })();
+</script>
+</body>
+</html>
