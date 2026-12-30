@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tocayos por provincia</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b0d10);--ink:light-dark(#2a1014,#fbeff0);--soft:light-dark(#74555a,#c9a5aa);--line:light-dark(#ecdcde,#472a2f);--none:light-dark(#f3eaeb,#33191e);--red:#d3203a;--hot:light-dark(#b3122b,#ff8a98)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:26px 0 30px}
+form{max-width:1160px;margin:auto;padding:0 max(16px,2vw)}
+label{display:block;font-size:clamp(24px,4vw,34px);font-weight:700;line-height:1.1;margin-bottom:14px}
+.caja{display:flex;background:#fff;border-radius:12px;padding:8px}
+input{flex:1;border:0;background:none;color:#2a1014;font:500 clamp(24px,6vw,46px)/1.2 Outfit,system-ui,sans-serif;padding:6px 12px;outline:0}
+input::placeholder{color:#a88b8f}
+.caja:focus-within{box-shadow:0 0 0 4px #ffffff80}
+button{font:500 16px Outfit,system-ui,sans-serif;min-height:44px;border:0;border-radius:8px;padding:0 18px;cursor:pointer}
+form button{background:#2a1014;color:#fff}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+main{max-width:1160px;margin:auto;padding:26px max(16px,2vw) 40px}
+h1{font-size:clamp(24px,3.6vw,38px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+#sub{margin:0;color:var(--soft);max-width:65ch}
+.modos{display:flex;flex-wrap:wrap;gap:8px 20px;margin:18px 0 4px}
+.modos div{display:flex;background:var(--none);border-radius:10px;padding:3px}
+.modos button{background:none;color:var(--ink);padding:0 14px}
+.modos button[aria-pressed=true]{background:var(--red);color:#fff}
+.dos{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+svg{width:100%;height:auto;display:block}
+path.p,circle.p{stroke:var(--bg);stroke-width:1;cursor:pointer}
+.p.on{stroke:var(--ink);stroke-width:2.5}
+#ficha{min-height:52px;margin:4px 0 0;font-size:18px}
+#ficha b{font-weight:700}
+ol{list-style:none;margin:0;padding:0;max-height:620px;overflow-y:auto}
+li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:0 6px;padding:7px 6px;border-bottom:1px solid var(--line);cursor:pointer;font-variant-numeric:tabular-nums}
+li.on{background:var(--none)}
+li span:first-child{color:var(--soft)}
+li b{font-weight:500}
+li i{grid-column:2/4;height:5px;border-radius:3px;background:var(--red);margin-top:3px}
+footer{color:var(--soft);font-size:14px;margin-top:26px;max-width:75ch}
+a{color:var(--hot)}
+[hidden]{display:none!important}
+@media(max-width:760px){.dos{grid-template-columns:minmax(0,1fr)}ol{max-height:none}}
+</style>
+</head>
+<body>
+<header><form id="f">
+<label for="nombre">Hola, me llamo</label>
+<div class="caja"><input id="nombre" name="n" autocomplete="given-name" autocapitalize="words" spellcheck="false" maxlength="40" placeholder="Tu nombre" autofocus><button>Buscar</button></div>
+</form></header>
+<main>
+<div aria-live="polite"><h1 id="tit">¿Cuántos tocayos tienes en cada provincia?</h1>
+<p id="sub">Escribe tu nombre de pila, compuesto si lo es, tal como aparece en tu DNI.</p></div>
+<div class="modos" id="modos" hidden>
+<div id="sexo" role="group" aria-label="Sexo"><button data-v="t">Todos</button><button data-v="h">Hombres</button><button data-v="m">Mujeres</button></div>
+<div id="medida" role="group" aria-label="Medida"><button data-v="n">Personas</button><button data-v="pm">Por cada 1.000</button></div>
+</div>
+<div class="dos">
+<div><svg id="mapa" role="img" aria-label="Mapa de España por provincias"></svg><p id="ficha"></p></div>
+<ol id="lista"></ol>
+</div>
+<footer>Residentes en España<span id="fecha"></span>, según el <a href="https://www.ine.es/tnombres/">INE</a>. El INE oculta los nombres con menos de 20 personas en todo el país y las provincias con menos de 5, por eso la suma de provincias puede quedarse por debajo del total. El tanto por mil de «Todos» está calculado a partir del de cada sexo.</footer>
+</main>
+<script src="mapa.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), NS='http://www.w3.org/2000/svg';
+const M=window.MAPA, nom=Object.fromEntries(M.p.map(p=>[p.id,p.n]));
+let datos=null, sexo='t', medida='n', sel=null, turno=0;
+const fmt=(v,m=medida)=>m==='n'?v.toLocaleString('es-ES',{useGrouping:'always'}):v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:v<1?3:2});
+const el=(t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;return e};
+const h=(t,txt)=>{const e=document.createElement(t);e.textContent=txt;return e};
+
+const svg=$('mapa');svg.setAttribute('viewBox',`0 15 ${M.w} ${M.h-25}`);
+svg.append(el('path',{d:M.borde,fill:'none',stroke:'var(--line)','stroke-width':1.5}));
+const formas={};
+for(const p of M.p){
+  const chica=p.id==='51'||p.id==='52'; // Ceuta y Melilla no se verían a su tamaño real
+  const e=chica?el('circle',{cx:p.c[0],cy:p.c[1],r:7}):el('path',{d:p.d});
+  e.classList.add('p');e.append(el('title',{},p.n));
+  e.onclick=()=>elegir(p.id);e.onmouseenter=()=>elegir(p.id);
+  svg.append(e);formas[p.id]=e;
+}
+
+// Valor de una provincia; null si el INE no lo publica.
+function valor(id,m=medida){
+  const v=datos?.provincias[id];
+  if(!v)return null;
+  if(sexo!=='t')return v[sexo]?.[m]??null;
+  if(m==='n')return v.h||v.m?(v.h?.n||0)+(v.m?.n||0):null;
+  // El tanto por mil de cada sexo es sobre su propia población: se deduce esta para combinarlos.
+  const s=[v.h,v.m].filter(x=>x&&x.pm>0);
+  if(!s.length)return null;
+  // Con tantos por mil muy bajos el redondeo del INE estropea la cuenta: se usa la población del otro sexo.
+  const pob=s.map((x,i)=>{const o=s[1-i];x=x.pm<.1&&o?.pm>x.pm?o:x;return x.n/x.pm*1000});
+  return s.length===2?(s[0].n+s[1].n)/(pob[0]+pob[1])*1000:s[0].n/(2*pob[0])*1000;
+}
+function elegir(id){
+  sel=id;
+  for(const k in formas)formas[k].classList.toggle('on',k===id);
+  for(const li of $('lista').children)li.classList.toggle('on',li.dataset.id===id);
+  if(svg.lastChild!==formas[id])svg.append(formas[id]); // encima, para que se vea el contorno entero
+  const f=$('ficha');f.replaceChildren(h('b',nom[id]));
+  if(!datos||datos.vacio)return;
+  const n=valor(id,'n'),pm=valor(id,'pm');
+  f.append(n===null?': sin dato publicado (menos de 5 personas)':`: ${fmt(n,'n')} ${n===1?'persona':'personas'}`+(pm===null?'':`, ${fmt(pm,'pm')} de cada 1.000`));
+}
+function pintar(){
+  const hay=datos&&!datos.vacio;
+  $('modos').hidden=!hay;
+  for(const [g,v] of [['sexo',sexo],['medida',medida]])for(const b of $(g).children)b.setAttribute('aria-pressed',b.dataset.v===v);
+  const filas=hay?M.p.map(p=>({id:p.id,v:valor(p.id)})).filter(x=>x.v!==null).sort((a,b)=>b.v-a.v):[];
+  const max=filas[0]?.v||1,vs=Object.fromEntries(filas.map(f=>[f.id,f.v]));
+  // Raíz cuadrada: si no, Madrid y Barcelona dejan todo lo demás en blanco.
+  for(const k in formas)formas[k].style.fill=k in vs?`color-mix(in oklab,var(--red) ${Math.round(14+86*Math.sqrt(vs[k]/max))}%,var(--bg))`:'var(--none)';
+  $('lista').replaceChildren(...filas.map((f,i)=>{
+    const li=document.createElement('li'),bar=h('i','');li.dataset.id=f.id;bar.style.width=f.v/max*100+'%';
+    li.append(h('span',i+1),h('span',nom[f.id]),h('b',fmt(f.v)),bar);li.onclick=()=>elegir(f.id);return li}));
+  if(hay){
+    if(datos.fecha)$('fecha').textContent=' a '+datos.fecha;
+    const T=datos.total,tot=sexo==='t'?(T.h||0)+(T.m||0):T[sexo]||0;
+    const quien={t:'personas se llaman',h:'hombres se llaman',m:'mujeres se llaman'}[sexo];
+    $('tit').textContent=tot?`${fmt(tot,'n')} ${quien} ${datos.nombre} en España`:`El INE no publica ${sexo==='h'?'hombres':'mujeres'} con el nombre ${datos.nombre}`;
+    $('sub').textContent=filas.length?(medida==='n'?`Donde más hay es ${nom[filas[0].id]}.`:`Donde es más habitual es ${nom[filas[0].id]}.`):'Ninguna provincia llega a 5 personas.';
+  }
+  if(sel)elegir(sel);else $('ficha').textContent=hay?'Toca una provincia para ver su dato.':'';
+}
+async function buscar(n,guardar=true){
+  n=n.trim();if(!n)return;
+  const t=++turno;
+  $('nombre').value=n;$('tit').textContent=`Buscando ${n}…`;$('sub').textContent='';
+  if(guardar)history.pushState(null,'','?n='+encodeURIComponent(n));
+  let d;
+  try{const r=await fetch('api/nombre?n='+encodeURIComponent(n));d=await r.json()}
+  catch{d={error:'No se ha podido conectar. Revisa tu conexión y prueba otra vez.'}}
+  if(t!==turno)return;
+  datos=d.error?null:d;sexo='t';
+  if(d.error){$('tit').textContent='No he podido buscarlo';$('sub').textContent=d.error}
+  if(d.vacio){$('tit').textContent=`Hay menos de 20 personas llamadas ${d.nombre}`;$('sub').textContent='El INE no publica nombres tan poco frecuentes. Comprueba también que esté bien escrito.'}
+  pintar();
+}
+$('f').onsubmit=e=>{e.preventDefault();$('nombre').blur();buscar($('nombre').value)};
+$('sexo').onclick=e=>{if(e.target.dataset.v){sexo=e.target.dataset.v;pintar()}};
+$('medida').onclick=e=>{if(e.target.dataset.v){medida=e.target.dataset.v;pintar()}};
+const deUrl=()=>{const n=new URLSearchParams(location.search).get('n');if(n)buscar(n,false)};
+onpopstate=deUrl;pintar();deUrl();
+}
+</script>
+</body>
+</html>
