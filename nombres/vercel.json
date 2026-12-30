@@ -3,5 +3,5 @@
   "buildCommand": "",
   "outputDirectory": "public",
   "regions": ["cdg1"],
-  "functions": { "api/nombre.mjs": { "maxDuration": 30 } }
+  "functions": { "api/*.mjs": { "maxDuration": 60 } }
 }

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { leerTabla, limpiar, PROVINCIAS } from '../ine.mjs';
-// Tablas reales del INE para MARIA.
+import { leerTabla, leerMunicipios, limpiar, PROVINCIAS } from '../ine.mjs';
+// Respuestas reales del INE, recortadas.
 const leer = f => leerTabla(readFileSync(new URL(f, import.meta.url), 'utf8'));
 
 test('lee las 52 provincias y el total', () => {
@@ -28,3 +28,15 @@ test('limpia el nombre', () => {
   assert.equal(limpiar('1234'), '');
 });
 test('hay 52 códigos distintos', () => assert.equal(new Set(Object.values(PROVINCIAS)).size, 52));
+test('lee municipios y distingue los que se llaman igual', () => {
+  const r = leerMunicipios(readFileSync(new URL('andrea-municipios.html', import.meta.url), 'utf8'));
+  assert.equal(r['28004'].n, 24); // Álamo, El
+  assert.ok(r['28015'] && !r['10023'], 'Arroyomolinos es el de Madrid');
+  assert.ok(r['46244'] && !r['17197'], 'Torrent es el de Valencia');
+  assert.ok(r['35013'] && !r['16135'], 'Moya es la de Las Palmas');
+  assert.ok(r['30019'] && !r['39021'], 'Cieza es la de Murcia');
+});
+test('municipios: sin datos o respuesta rota', () => {
+  assert.equal(leerMunicipios('No existen habitantes con'), null);
+  assert.throws(() => leerMunicipios('<h1>Mantenimiento</h1>'));
+});

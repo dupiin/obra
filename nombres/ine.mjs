@@ -1,6 +1,8 @@
-// Lee del INE cuántas personas se llaman de una manera en cada provincia.
+// Lee del INE cuántas personas se llaman de una manera en cada provincia o municipio.
 // No hay API documentada: se envía el mismo formulario que https://www.ine.es/tnombres/
-const URL_INE = 'https://www.ine.es/tnombres/formGeneralresult.do?vista=1';
+import { MUNICIPIOS } from './codigos.mjs';
+
+const URL_INE = 'https://www.ine.es/tnombres/formGeneralresult.do?vista='; // 1: provincias, 5: municipios
 
 // Rótulo de provincia en la tabla del INE -> código de provincia.
 export const PROVINCIAS = {
@@ -67,20 +69,29 @@ export function limpiar(s) {
 }
 
 const numero = s => Number(s.replace(/\./g, '').replace(',', '.'));
+const texto = s => s.replace(/<[^>]*>/g, '').replace(/&#0?39;/g, "'").replace(/&amp;/g, '&').trim();
 
-// Devuelve { total: {n, pm}, provincias: { codigo: {n, pm} } }, o null si el INE no publica el nombre.
-export function leerTabla(html) {
+// Filas [rótulo, {n: personas, pm: tanto por mil}] de la tabla, o null si el INE no publica el nombre.
+function leerFilas(html) {
   const tabla = html.match(/<table[^>]*id="resultados"[\s\S]*?<\/table>/)?.[0];
   if (!tabla) {
     if (html.includes('No existen habitantes')) return null;
     throw new Error('Respuesta del INE no reconocida');
   }
-  const r = { total: null, provincias: {}, fecha: html.match(/a fecha (\d\d\/\d\d\/\d{4})/)?.[1] };
-  for (const [fila] of tabla.split('<tbody>')[1].matchAll(/<tr[\s\S]*?<\/tr>/g)) {
-    const [rotulo, n, pm] = fila.replace(/<!--[\s\S]*?-->/g, '')
-      .match(/<t[hd][\s\S]*?<\/t[hd]>/g).map(c => c.replace(/<[^>]*>/g, '').trim());
+  return [...tabla.split('<tbody>')[1].matchAll(/<tr[\s\S]*?<\/tr>/g)].map(([fila]) => {
+    const [rotulo, n, pm] = fila.replace(/<!--[\s\S]*?-->/g, '').match(/<t[hd][\s\S]*?<\/t[hd]>/g).map(texto);
     const v = { n: numero(n), pm: numero(pm) };
     if (!Number.isFinite(v.n) || !Number.isFinite(v.pm)) throw new Error('Cifra no reconocida en ' + rotulo);
+    return [rotulo, v];
+  });
+}
+
+// Devuelve { total: {n, pm}, provincias: { codigo: {n, pm} }, fecha }, o null.
+export function leerTabla(html) {
+  const filas = leerFilas(html);
+  if (!filas) return null;
+  const r = { total: null, provincias: {}, fecha: html.match(/a fecha (\d\d\/\d\d\/\d{4})/)?.[1] };
+  for (const [rotulo, v] of filas) {
     if (rotulo === 'Total') r.total = v;
     else if (PROVINCIAS[rotulo]) r.provincias[PROVINCIAS[rotulo]] = v;
     else throw new Error('Provincia desconocida: ' + rotulo);
@@ -89,19 +100,55 @@ export function leerTabla(html) {
   return r;
 }
 
-async function pedir(nombre, sexo) {
+// La tabla de municipios no dice la provincia y hay 11 pares de pueblos con el mismo nombre. Se distinguen
+// por tamaño: habitantes aproximados de cada sexo. En todos los pares uno es al menos el triple que el otro.
+const HOMONIMOS = {
+  '06118': 100, '37279': 330, '10023': 412, '28015': 19000, '12033': 1750, '17030': 500, '15075': 8700,
+  '31212': 60, '15080': 900, '24165': 139, '16135': 79, '35013': 4000, '17105': 170, '33037': 18200,
+  '17197': 90, '46244': 45700, '28086': 4985, '43085': 140, '30019': 17700, '39021': 263, '39099': 1985, '49241': 120,
+};
+
+// Devuelve { codigo: {n, pm} }, o null.
+export function leerMunicipios(html) {
+  const filas = leerFilas(html);
+  if (!filas) return null;
+  const codigos = {}; // la propia respuesta trae el desplegable con código y nombre
+  for (const [, c, rotulo] of html.matchAll(/<option\s+value="(\d{5})"[^>]*>\s*\d{5}([^<]*)/g)) (codigos[texto(rotulo)] ??= []).push(c);
+  const r = {};
+  for (const [rotulo, v] of filas) {
+    const cs = codigos[rotulo];
+    if (!cs) throw new Error('Municipio desconocido: ' + rotulo);
+    const lejos = c => Math.abs(Math.log(v.n / v.pm * 1000 / HOMONIMOS[c]));
+    if (cs.length > 1 && !cs.every(c => HOMONIMOS[c])) throw new Error('Municipio repetido: ' + rotulo);
+    r[cs.length > 1 ? cs.filter(c => !r[c]).sort((a, b) => lejos(a) - lejos(b))[0] : cs[0]] = v;
+  }
+  return r;
+}
+
+async function pedir(vista, campo, codigos, nombre, sexo) {
   const f = new URLSearchParams({ cmb6: sexo, cmb5: nombre, btnBuscar: 'Consultar' });
-  for (const c of ['00', ...Object.values(PROVINCIAS)]) f.append('cmb3', c);
-  const r = await fetch(URL_INE, { method: 'POST', body: f, signal: AbortSignal.timeout(20000) });
+  for (const c of codigos) f.append(campo, c);
+  const r = await fetch(URL_INE + vista, { method: 'POST', body: f, signal: AbortSignal.timeout(50000) });
   if (!r.ok) throw new Error('El INE ha respondido ' + r.status);
-  return leerTabla(await r.text());
+  return r.text();
+}
+
+// { a: {h, m} } a partir de las tablas de hombres y de mujeres.
+function juntar(h, m) {
+  const r = {};
+  for (const [s, t] of [['h', h], ['m', m]]) for (const c in t) (r[c] ??= {})[s] = t[c];
+  return r;
 }
 
 export async function consultar(nombre) {
-  const [h, m] = await Promise.all([pedir(nombre, '1'), pedir(nombre, '6')]);
+  const [h, m] = await Promise.all(['1', '6'].map(async s =>
+    leerTabla(await pedir(1, 'cmb3', ['00', ...Object.values(PROVINCIAS)], nombre, s))));
   if (!h && !m) return { nombre, vacio: true };
-  const provincias = {};
-  for (const [s, t] of [['h', h], ['m', m]])
-    for (const c in t?.provincias) (provincias[c] ??= {})[s] = t.provincias[c];
-  return { nombre, fecha: (h ?? m).fecha, total: { h: h?.total.n ?? 0, m: m?.total.n ?? 0 }, provincias };
+  return { nombre, fecha: (h ?? m).fecha, total: { h: h?.total.n ?? 0, m: m?.total.n ?? 0 }, provincias: juntar(h?.provincias, m?.provincias) };
+}
+
+// El INE tarda unos 12 segundos por consulta, pida uno o todos los municipios: se piden todos a la vez.
+export async function consultarMunicipios(nombre) {
+  const [h, m] = await Promise.all(['1', '6'].map(async s => leerMunicipios(await pedir(5, 'cmb8', MUNICIPIOS, nombre, s))));
+  return { nombre, municipios: juntar(h, m) };
 }
